@@ -5,7 +5,14 @@ import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
 import { Input } from "./ui/input";
-import { ZoomIn, ZoomOut, X, Copy, Download, Play } from "lucide-react";
+import { ZoomIn, ZoomOut, X, Copy, Download, Play, Settings, HelpCircle, Library, Sparkles, Clock, PanelRightOpen, PanelRightClose, Keyboard, FileCode2 } from "lucide-react";
+import { SettingsDialog } from "./SettingsDialog";
+import { LibraryBrowser } from "./LibraryBrowser";
+import { SymbolPalette } from "./SymbolPalette";
+import { TymDialog } from "./TymDialog";
+import { HistoryPanel } from "./HistoryPanel";
+import { QuickExportMenu } from "./QuickExportMenu";
+import { KeyboardShortcutsDialog } from "./KeyboardShortcutsDialog";
 
 const defaultLatex = "R_{\\mu\\nu} - \\frac{1}{2}g_{\\mu\\nu}R = 8\\pi G_NT_{\\mu\\nu}";
 const sampleLatex = "R_{\\mu\\nu} - \\frac{1}{2} \\frac{1}{2}\\, g_{\\mu\\nu} R = 8\\pi G_N T_{\\mu\\nu}";
@@ -19,6 +26,12 @@ export function LatexEditor() {
   const [foregroundColor, setForegroundColor] = useState("#000000");
   const [backgroundColor, setBackgroundColor] = useState("#FFFFFF");
   const [zoom, setZoom] = useState(1);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [symbolPaletteOpen, setSymbolPaletteOpen] = useState(false);
+  const [tymOpen, setTymOpen] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [keyboardShortcutsOpen, setKeyboardShortcutsOpen] = useState(false);
 
   const renderLatex = () => {
     try {
@@ -58,7 +71,7 @@ export function LatexEditor() {
   };
 
   return (
-    <div className="flex gap-4 w-full max-w-6xl">
+    <div className="flex gap-4 w-full max-w-7xl">
       {/* Main Editor Window */}
       <div className="flex-1 bg-white rounded-lg shadow-lg overflow-hidden flex flex-col">
         {/* Title Bar */}
@@ -69,7 +82,21 @@ export function LatexEditor() {
             <div className="w-3 h-3 rounded-full bg-green-500"></div>
           </div>
           <h1 className="text-sm font-semibold">KLatexFormula</h1>
-          <div className="w-12"></div>
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-6 w-6"
+              onClick={() => setShowHistory(!showHistory)}
+              title={showHistory ? "Hide History" : "Show History"}
+            >
+              {showHistory ? (
+                <PanelRightClose className="w-4 h-4" />
+              ) : (
+                <Clock className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
         </div>
 
         {/* Content */}
@@ -86,8 +113,14 @@ export function LatexEditor() {
 
           {/* Control Buttons */}
           <div className="flex items-center justify-center gap-2 mb-4">
-            <Button variant="outline" size="icon" className="rounded-full">
-              <span className="text-lg">✨</span>
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="rounded-full"
+              onClick={() => setSymbolPaletteOpen(true)}
+              title="Symbol Palette"
+            >
+              <Sparkles className="w-4 h-4" />
             </Button>
             <Button 
               onClick={renderLatex}
@@ -96,14 +129,41 @@ export function LatexEditor() {
               <Play className="w-4 h-4 mr-2" />
               Run LaTeX
             </Button>
-            <Button variant="outline" size="icon" className="rounded-full">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="rounded-full"
+              onClick={() => setSymbolPaletteOpen(true)}
+              title="Partial Derivative"
+            >
               <span className="text-lg">∂</span>
             </Button>
-            <Button variant="outline" size="icon" className="rounded-full">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="rounded-full"
+              onClick={() => setSymbolPaletteOpen(true)}
+              title="Square Root"
+            >
               <span className="text-lg">√</span>
             </Button>
-            <Button variant="outline" size="icon" className="rounded-full">
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="rounded-full"
+              onClick={() => setSymbolPaletteOpen(true)}
+              title="Integral"
+            >
               <span className="text-lg">∫</span>
+            </Button>
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="rounded-full"
+              onClick={() => setLibraryOpen(true)}
+              title="Formula Library"
+            >
+              <Library className="w-4 h-4" />
             </Button>
           </div>
 
@@ -126,16 +186,8 @@ export function LatexEditor() {
             )}
             
             {/* Action Buttons */}
-            <div className="absolute bottom-4 right-4 flex flex-col gap-2">
-              <div className="bg-white border border-gray-300 rounded px-3 py-1 text-sm">
-                DRAG
-              </div>
-              <div className="bg-white border border-gray-300 rounded px-3 py-1 text-sm">
-                COPY
-              </div>
-              <div className="bg-white border border-gray-300 rounded px-3 py-1 text-sm">
-                SAVE
-              </div>
+            <div className="absolute bottom-4 right-4">
+              <QuickExportMenu latex={latex} />
             </div>
 
             {/* Zoom Controls */}
@@ -302,25 +354,141 @@ export function LatexEditor() {
                   <SelectItem value="italic">Italic</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" onClick={() => setSettingsOpen(true)}>
                 Settings...
               </Button>
-              <Button variant="outline" size="icon" className="h-9 w-9">
-                <span className="text-blue-500">?</span>
+              <Button 
+                variant="outline" 
+                size="icon" 
+                className="h-9 w-9"
+                onClick={() => setKeyboardShortcutsOpen(true)}
+                title="Keyboard Shortcuts"
+              >
+                <HelpCircle className="w-4 h-4 text-blue-500" />
               </Button>
             </div>
           </TabsContent>
           <TabsContent value="preamble" className="mt-4">
-            <div className="text-sm text-gray-600">Preamble settings...</div>
+            <div className="space-y-2">
+              <label className="text-sm font-semibold">LaTeX preamble:</label>
+              <textarea
+                className="w-full h-32 p-2 border border-gray-300 rounded font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 bg-amber-50"
+                defaultValue={"\\usepackage{amsmath}\n\\usepackage{amssymb}\n\\usepackage{amsfonts}\n\\usepackage{esint}"}
+              />
+            </div>
           </TabsContent>
-          <TabsContent value="image" className="mt-4">
-            <div className="text-sm text-gray-600">Image settings...</div>
+          <TabsContent value="image" className="mt-4 space-y-4">
+            <div className="flex items-center gap-2">
+              <label className="text-sm w-28">DPI Resolution:</label>
+              <Select defaultValue="600">
+                <SelectTrigger className="w-20">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="72">72</SelectItem>
+                  <SelectItem value="150">150</SelectItem>
+                  <SelectItem value="300">300</SelectItem>
+                  <SelectItem value="600">600</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm">Presets</Button>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox id="scale-vector" />
+              <label htmlFor="scale-vector" className="text-sm">Scale Vector Formats:</label>
+              <Input className="w-20" defaultValue="100.00" />
+              <span className="text-sm">%</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox id="override-margins" />
+              <label htmlFor="override-margins" className="text-sm">Override settings margins</label>
+            </div>
+            <div className="pl-4 space-y-2">
+              <div className="flex items-center gap-2">
+                <label className="text-sm w-16">Units:</label>
+                <Select defaultValue="pt">
+                  <SelectTrigger className="flex-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pt">Postscript Point</SelectItem>
+                    <SelectItem value="px">Pixels</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {["Top", "Right", "Bottom", "Left"].map((side) => (
+                <div key={side} className="flex items-center gap-2">
+                  <label className="text-sm w-16">{side}:</label>
+                  <Input className="w-16" defaultValue="0.00" />
+                  <span className="text-sm">pt</span>
+                </div>
+              ))}
+            </div>
           </TabsContent>
-          <TabsContent value="script" className="mt-4">
-            <div className="text-sm text-gray-600">Script settings...</div>
+          <TabsContent value="script" className="mt-4 space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-semibold">User Script:</label>
+              <div className="flex items-center gap-2">
+                <Select defaultValue="none">
+                  <SelectTrigger className="flex-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">&lt;none&gt;</SelectItem>
+                    <SelectItem value="custom">custom-latex-cmd</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Button variant="outline" size="icon" className="h-9 w-9">
+                  <Settings className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+            <div className="border rounded p-4 min-h-[100px] bg-gray-50 flex items-center justify-center">
+              <span className="text-sm text-gray-500">&lt;no user script selected&gt;</span>
+            </div>
+            <Button variant="outline" size="sm" className="w-full">
+              View user script log ...
+            </Button>
           </TabsContent>
         </Tabs>
       </div>
+
+      {/* History Panel */}
+      {showHistory && (
+        <div className="w-72 bg-white rounded-lg shadow-lg overflow-hidden">
+          <HistoryPanel onSelectFormula={(formula) => setLatex(formula)} />
+        </div>
+      )}
+
+      {/* Settings Dialog */}
+      <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
+      
+      {/* Library Browser */}
+      <LibraryBrowser 
+        open={libraryOpen} 
+        onOpenChange={setLibraryOpen}
+        onSelectFormula={(formula) => setLatex(formula)}
+      />
+      
+      {/* Symbol Palette */}
+      <SymbolPalette 
+        open={symbolPaletteOpen} 
+        onOpenChange={setSymbolPaletteOpen}
+        onInsertSymbol={(symbol) => setLatex((prev) => prev + symbol)}
+      />
+
+      {/* TYM Dialog */}
+      <TymDialog 
+        open={tymOpen} 
+        onOpenChange={setTymOpen}
+        onInsert={(code) => setLatex((prev) => prev + code)}
+      />
+
+      {/* Keyboard Shortcuts Dialog */}
+      <KeyboardShortcutsDialog 
+        open={keyboardShortcutsOpen} 
+        onOpenChange={setKeyboardShortcutsOpen}
+      />
     </div>
   );
 }
