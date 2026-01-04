@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TYM - Typst Math Insert</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header with title and status -->
+        <header class="header">
+            <h1 class="title">Code in Typst</h1>
+            <div class="status-indicator" id="status">
+                <span class="status-icon success" id="status-success" style="display: none;">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                    </svg>
+                </span>
+                <span class="status-icon loading" id="status-loading" style="display: none;">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="31.4 31.4">
+                            <animateTransform attributeName="transform" type="rotate" dur="1s" from="0 12 12" to="360 12 12" repeatCount="indefinite"/>
+                        </circle>
+                    </svg>
+                </span>
+                <span class="status-icon error" id="status-error" style="display: none;">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                    </svg>
+                </span>
+            </div>
+        </header>
+
+        <!-- Monaco Editor Container -->
+        <div class="editor-container">
+            <div id="editor"></div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <h2 class="preview-title">Preview</h2>
+            <div class="preview-container" id="preview-container">
+                <div class="preview-content" id="preview">
+                    <!-- SVG will be injected here -->
+                </div>
+                <!-- Error Panel -->
+                <div class="error-panel" id="error-panel" style="display: none;">
+                    <div class="error-icon">
+                        <svg viewBox="0 0 24 24" width="24" height="24">
+                            <circle cx="12" cy="12" r="11" fill="#dc3545"/>
+                            <path fill="white" d="M13 13h-2V7h2v6zm0 4h-2v-2h2v2z"/>
+                        </svg>
+                    </div>
+                    <div class="error-text">
+                        <span class="error-label">Compilation Error:</span>
+                        <span class="error-message" id="error-message"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer with buttons -->
+        <footer class="footer">
+            <button class="btn btn-cancel" id="btn-cancel">Cancel</button>
+            <button class="btn btn-insert" id="btn-insert" disabled>Insert</button>
+        </footer>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>

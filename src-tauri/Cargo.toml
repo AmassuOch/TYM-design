@@ -1,0 +1,58 @@
+[package]
+name = "typst-insert"
+version = "1.0.0"
+description = "A lightweight Typst-based mathematical equation editor"
+authors = ["you"]
+edition = "2021"
+
+[lib]
+name = "typst_insert_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Typst dependencies
+typst = "0.12"
+typst-pdf = "0.12"
+typst-svg = "0.12"
+typst-render = "0.12"
+typst-assets = { version = "0.12", features = ["fonts"] }
+
+# Image processing for PNG export
+resvg = "0.42"
+tiny-skia = "0.11"
+
+# Clipboard support
+arboard = { version = "3", features = ["image-data"] }
+
+# Image processing
+image = "0.25"
+usvg = "0.42"
+
+# Fonts
+fontdb = "0.18"
+
+# Directory utilities
+dirs = "5"
+
+# Other utilities
+chrono = "0.4"
+parking_lot = "0.12"
+once_cell = "1"
+base64 = "0.22"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+lto = true
+opt-level = "z"
+strip = true

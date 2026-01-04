@@ -1,0 +1,23 @@
+# Faster builds configuration
+
+[target.x86_64-pc-windows-msvc]
+# Use faster linker (requires LLVM/LLD installed)
+# linker = "lld-link"
+
+# Reduce link time
+rustflags = ["-C", "link-arg=/DEBUG:NONE"]
+
+[build]
+# Use all CPU cores
+jobs = 8
+
+[profile.dev]
+# Faster dev builds - skip debug info
+debug = 0
+# Still allow incremental compilation
+incremental = true
+
+[profile.dev.package."*"]
+# Optimize all dependencies even in dev mode
+# This makes first build slower but runtime much faster
+opt-level = 2
